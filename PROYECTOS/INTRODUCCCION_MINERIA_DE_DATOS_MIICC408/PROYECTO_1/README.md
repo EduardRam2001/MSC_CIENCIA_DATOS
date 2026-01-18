@@ -63,62 +63,57 @@ install.packages("nombre_libreria")
 
 ---
 
+## Metodología general 
+El desarrollo del proyecto se estructuró en las siguientes etapas:
 
-## Orden Recomendado de Ejecución
-
-1. **Cargar librerías necesarias**  
-   - Ver sección de *Librerías necesarias* para todos los paquetes a utilizar.
-
-2. **Preparar los archivos de datos**  
-   - Colocar todos los archivos Excel en la carpeta `DATA` del proyecto.  
-   - Todos los archivos deben estar en formato `.xlsx`.  
-   - Los nombres deben seguir el formato: `hechos-de-transito-ano-<año>.xlsx` (por ejemplo, `hechos-de-transito-ano-2024.xlsx`).
-
-3. **Definir la variable de ruta**  
-   - Definir la variable `ruta` apuntando a la carpeta `DATA` en tu equipo.  
-   - Ejemplo:  
-     ```r
-     ruta <- "C:\\Users\\hedua\\OneDrive\\Escritorio\\MAESTRIA\\4to Trimestre\\INTRO. MINERIA DE DATOS\\Proyecto_Introduccion_Mineria_de_Datos\\DATA\\"
-     ```
-
-4. **Ejecutar los scripts de análisis de forma secuencial**  
-   - Ejecutar el bloque **“LIMPIEZA DE DATOS”** (líneas 37 a 223), que incluye la lectura de todos los archivos (2009-2024), la unificación de las columnas y la creación del dataframe final.
-   - Ejecutar el bloque **ALGORITMO APRIORI**, donde cada patrón (Patrón 1, Patrón 2, ..., Patrón 5) se ejecuta de forma independiente para generar sus reglas de asociación.  
-   - Ejecutar el bloque **ALGORITMO FP-GROWTH**, donde cada patrón (Patrón 1, Patrón 2, ..., Patrón 5) se ejecuta de forma independiente para generar sus reglas de asociación.  
-   - Ejecutar el bloque **ALGORITMO K-MEANS**, donde cada cluster (Cluster 1, Cluster 2, ..., Cluster 5) se ejecuta de forma independiente para realizar su análisis de agrupamiento. 
-
-
-> Cada sección de análisis está identificada y separada en los scripts para facilitar la ejecución y visualización de resultados.
-
+- Carga y exploración de los archivos históricos de hechos de tránsito. 
+- Limpieza y estandarización de columnas para garantizar compatibilidad entre años. 
+- Unificación de los datasets en un solo dataframe. 
+- Aplicación de reglas de asociación mediante Apriori y FP-Growth. 
+- Aplicación de clustering con K-Means para segmentar los hechos de tránsito. 
+- Análisis e interpretación de resultados a partir de los patrones encontrados.
 
 ---
-## Limpieza y unificación de datos
 
-- **Años 2015-2024:**  
-  - Se tomó como referencia los nombres y el orden de las columnas de la data de 2024.  
-  - Para los años 2016 y 2015 se ajustó el orden de las columnas para que coincidieran con la referencia.
+## Resultados relevantes
 
-- **Años 2009-2014:**  
-  - Se agregaron columnas que no existían, asignándoles el valor por defecto `IGNORADO` (representado numéricamente según el diccionario de datos `diccionario-hechos-de-transito-2024.xlsx`).  
-  - Se reordenaron las columnas para que coincidieran con la estructura de los años 2015-2024.  
+### Patrón 1 con Apriori: Hechos de tránsito en horas pico en el departamento de Guatemala
+
+El análisis de reglas de asociación permitió identificar un patrón relevante relacionado con los **hechos de tránsito durante las horas pico** en el departamento de Guatemala. Los resultados muestran que, en los horarios de **5:00 a 9:00 horas** y de **16:00 a 20:00 horas**, se concentra aproximadamente el **66% de los incidentes**, predominando los eventos de **colisión, choque, caída y vuelco**.Este comportamiento se presenta con mayor frecuencia entre los días **miércoles y viernes**, lo que sugiere una relación directa con el aumento del flujo vehicular asociado a jornadas laborales y actividades urbanas. Asimismo, se identificó que los **automóviles** son los vehículos más involucrados, representando alrededor del **31%** de los accidentes registrados en estos horarios.
+
+Estos hallazgos son consistentes con los reportes del **Departamento de Tránsito de la Policía Nacional Civil (DT-PNC)**, los cuales indican que el **53% de los accidentes registrados en 2024** correspondieron a colisiones. Entre los principales factores de riesgo se destacan el **exceso de velocidad**, la **conducción imprudente**, la **fatiga**, la **distracción al volante** y las **condiciones ambientales adversas**, como baja visibilidad y presencia de obstáculos en la vía (Rodríguez, 2024).
+
+<br>
+<br>
+
+### Patrón 2 (FP-Growth): Hechos de tránsito ocurridos en horario nocturno
+
+Mediante la aplicación del algoritmo **FP-Growth**, se identificó un patrón asociado a los **hechos de tránsito ocurridos durante el horario nocturno**. Al filtrar exclusivamente los incidentes registrados en este período, se observó que aproximadamente el **64%** de los eventos corresponden a **colisión, choque, vuelco y caída**.Los vehículos mayormente involucrados en estos incidentes son **automóviles y camionetas**, los cuales representan cerca del **22%** del total de casos analizados. Asimismo, se identificó que un **26%** de los hechos se concentra entre los meses de **abril a agosto**, período que coincide con la **temporada de invierno**, caracterizada por condiciones climatológicas adversas y **baja visibilidad**.
+
+De acuerdo con el **Departamento de Tránsito de la Policía Nacional Civil (DT-PNC)**, durante la noche las carreteras presentan un mayor nivel de riesgo, ya que, aunque el flujo vehicular disminuye, aumentan los accidentes asociados al **consumo de alcohol**, el **exceso de velocidad** y la **limitada visibilidad**. Estas condiciones, sumadas a la tendencia de conducir a mayor velocidad en horarios de bajo tráfico, incrementan significativamente la probabilidad de **percances viales** (Soy502, 2017).
+
+<br>
+<br>
+
+### Cluster 1 Por medio de agrupamiento K-Means: 
+Hechos de tránsito por modelo y marca del vehículo Usando el algoritmo de **agrupamiento K-Means**, se generó una segmentación basada en el **modelo** y la **marca del vehículo** involucrados en hechos de tránsito. El análisis revela que la **mayor densidad de incidentes** se concentra en vehículos fabricados entre **1995 y 2015**, lo que sugiere que muchas de estas unidades continúan activas en circulación y, por tanto, expuestas a riesgos viales. Se observó que marcas de automóviles ampliamente presentes en el parque vehicular, como **Chevrolet, Toyota, Nissan, Hyundai y Ford**, tienden a agruparse en clústeres con alta frecuencia de eventos, lo cual puede atribuirse a su alta proporción de uso a nivel nacional. Asimismo, se identificó una **alta densidad de hechos de tránsito asociados a motocicletas**, destacando marcas como **Bajaj, Italika, Yamaha, Suzuki, Honda y TVS Apache**, concentradas principalmente en modelos fabricados entre **2005 y 2020**. Esto refleja su fuerte presencia en el parque vehicular actual y su elevada exposición al riesgo, especialmente en entornos urbanos y de alta movilidad.
+
+<p align="center">
+  <img src="../../../IMAGENES/5.png" width="500">
+</p>
+
+### Análisis temporal y propuestas de intervención
+ De acuerdo con la información analizada, se identificó un **incremento significativo de accidentes durante la temporada de lluvias**. Según reportes del Departamento de Tránsito de la Policía Nacional Civil (DT-PNC), durante el invierno los accidentes aumentan aproximadamente un **27%**, lo que evidencia la necesidad de reforzar las medidas preventivas en esta época. A partir de estos resultados, se plantea el fortalecimiento del **Plan Invierno Seguro**, complementado con acciones como: 
+- Clasificación de zonas críticas con alta incidencia de accidentes. 
+- Mantenimiento preventivo de carreteras e infraestructura vial. 
+- Inspecciones vehiculares enfocadas en frenos, llantas, luces y suspensión. 
+- Programas de capacitación y concientización para conductores y motociclistas. 
+- Operativos estratégicos coordinados con DT-PNC, PROVIAL, PMT y autoridades locales.
   
-- **Unificación completa (2009-2024):**  
-  - Se unificaron los datos de 2009 a 2014 en un solo `dataframe` utilizando `dplyr::bind_rows()` para garantizar la misma cantidad y orden de columnas.  
-
-- **Reemplazo de valores “IGNORADO”:**  
-  - Se aplicó después de unificar todos los años.  
-  - Solo se reemplazaron valores en `g_hora`, `g_hora_5` y `g_modelo_veh`, debido a que requieren condiciones basadas en otros datos.
+Estas acciones son viables al apoyarse en planes existentes y en la coordinación interinstitucional, permitiendo reducir la siniestralidad vial durante la temporada de invierno.
 
 
-- **Eliminación de columnas innecesarias:**  
-  - Se eliminó la columna `num_corre` porque solo era un identificador secuencial.
-
--  **Funciones nuevas utilizadas:** 
-   - `dplyr::bind_rows()`: se utilizó para unificar todos los `dataframes` de cada año y así garantizar que todos tengan la misma cantidad y orden de columnas.  
-   - `names(data_2024) <- name_columns`: se utilizó para asignar nombres consistentes a las columnas de todos los `dataframes`.  
-   - `rm()`: se utilizó para eliminar temporalmente `dataframes` intermedios y liberar espacio de memoria RAM, mejorando el rendimiento del equipo durante la ejecución
-   - `paste0()` para unir ruta y nombre de archivo.
-
+> Para un análisis más detallado y la descripción completa de todos los patrones identificados, consultar el **documento PDF** incluido en este repositorio.
 
 
 ---

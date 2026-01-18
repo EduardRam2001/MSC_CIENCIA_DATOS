@@ -218,8 +218,6 @@ from sklearn.model_selection import train_test_split  # División del dataset en
 
 - **Eliminación de columnas innecesarias:**  
   - Se eliminó `num_correlativo` que era solo un identificador secuencial.  
----
-
 
 ---
 ## Requisitos técnicos
@@ -228,3 +226,83 @@ from sklearn.model_selection import train_test_split  # División del dataset en
 - Entorno de ejecución: Jupyter Notebook, JupyterLab o Google Colab
 - Carpeta `DATA` con los archivos en formato Excel.
 - Librerías instaladas según lo indicado.
+
+---
+
+
+
+</br>
+</br>
+
+--- 
+# Resultados
+
+### Árbol de Decisión: Clasificación de incidentes tipo atropello (dentro/fuera del departamento de Guatemala)
+
+Se construyó un árbol de decisión enfocado exclusivamente en **hechos de tránsito de tipo atropello** ocurridos en los 22 departamentos del país.
+* Las variables más relevantes fueron:
+
+  * Modelo del vehículo
+  * Marca
+  * Color
+* Vehículos con modelo **anterior a 1990** tienden a registrar atropellos **fuera** del departamento de Guatemala.
+* Para modelos más recientes, la combinación de marca y color permite diferenciar escenarios dentro y fuera del departamento.
+
+<p align="center">
+  <img src="../../../IMAGENES/6.png" width="600">
+</p>
+
+</br>
+</br>
+
+### Random Forest: Predicción del tipo de evento en vehículos modelo 2020–2029
+
+Se entrenó un **Random Forest de 500 árboles**, utilizando:
+
+* 90% de los datos para entrenamiento
+* 10% para prueba
+* Precisión del modelo: **49.30%**
+* Para un escenario simulado (automóvil Hyundai, 8:00 p.m., Quetzaltenango):
+
+  * **85.4%** probabilidad de colisión
+  * **14%** probabilidad de atropello
+
+Esto sugiere que, en vehículos de modelos recientes, las **colisiones** siguen siendo el evento más probable, mientras que los atropellos presentan menor frecuencia, posiblemente debido a mejoras en seguridad vehicular.
+
+<p align="center">
+  <img src="../../../IMAGENES/7.png" width="500">
+</p>
+
+</br>
+</br>
+
+
+### Red Neuronal: Hechos de tránsito por región en temporada de lluvias (junio–octubre)
+
+Esta red neuronal se construyó utilizando los mismos filtros del **Random Forest 1**, manteniendo coherencia metodológica.
+
+**Arquitectura del modelo:**
+
+* Dos capas ocultas de 16 neuronas
+* Capa de salida con 7 clases (regiones del país)
+
+**Resultados:**
+
+* Exactitud del modelo: **38.46%**
+* Para un escenario simulado (5:00 p.m., vehículo rojo, marca Honda, evento tipo derrape):
+
+  * Mayor probabilidad en la **región Metropolitana (36.59%)**
+  * Seguido por Occidente, Costa Sur y Oriente
+
+La mayor probabilidad asignada a la región Metropolitana se explica por su **alta densidad vehicular** y mayor volumen histórico de incidentes registrados.
+
+
+</br>
+</br>
+
+---
+
+> Para un análisis más detallado y la descripción completa de todos los patrones identificados, consultar el **documento PDF** incluido en este repositorio.
+---
+
+
