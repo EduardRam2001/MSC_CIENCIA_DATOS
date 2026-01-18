@@ -17,7 +17,7 @@ docker run --name pgda -e POSTGRES_PASSWORD=manager -d -p 5432:5432 postgres
 ```
 
 <p align="center">
-  <img src="../../imagenes/1.png" width="700">
+  <img src="../../IMAGENES/1.png" width="700">
 </p>
 
 ## Carga de la base de datos mediante DBeaver
@@ -34,7 +34,7 @@ Esta importación simuló la restauración de un **backup de una base de datos**
 - Una **tabla de hechos**
 
 <p align="center">
-  <img src="../../imagenes/2.png" width="600">
+  <img src="../../IMAGENES/2.png" width="600">
 </p>
 
 
@@ -45,7 +45,7 @@ Una vez cargada la base de datos y disponibles todas sus tablas, se procedió a 
 El análisis tuvo como finalidad explorar y comprender la información contenida en la base de datos, dejando constancia del trabajo realizado en el siguiente archivo:
 
 - `tarea_1_analisis_descriptivo.sql`
-- 
+
 Dentro de este análisis se realizaron consultas orientadas a obtener información relevante, entre las cuales se incluyen:
 
 - Número de clientes por ciudad  
