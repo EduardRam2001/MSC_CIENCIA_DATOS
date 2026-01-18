@@ -1,0 +1,256 @@
+UNIVERSIDAD DE SAN CARLOS DE GUATEMALA
+FACULTAD DE INGENIERÍA
+ESCUELA DE ESTUDIOS DE POSTGRADOS
+MAESTRÍA EN INGENIERIA PARA LA INDUSTRIA 
+CON ESPECIALIZACIÓN EN CIENCIAS DE LA COMPUTACIÓN
+FUNDAMENTOS DE PROGRAMACIÓN Y SCRIPTING
+
+NOMBRE: HENRY EDUARDO RAMÍREZ ROJAS
+CUI: 3050059950117
+
+#PARTE I
+
+*FUNCIONES EN R*
+Son bloques de código que realizan una tarea específica y pueden recibir parámetros. Se definen con function(), pueden devolver valores y ayudar a reutilizar código. Facilitan la organización, evitan la repetición y mejoran la legibilidad del código. Además, pueden tener valores por defecto y admitir múltiples argumentos.
+```{r}
+suma = function(a, b) {
+  a+b
+}
+suma(3, 5)
+```
+
+*PARAMETROS OBLIGATORIOS*
+Las funciones con parámetros obligatorios son aquellas en las que se deben proporcionar valores para todos los argumentos al momento de llamarlas. Estos parámetros no tienen valores por defecto, lo que significa que no se pueden omitir. Son esenciales para el funcionamiento de la función.
+```{r}
+# function(a, b) -> Parámetro 1: 'a', Parámetro 2: 'b'
+division = function(a, b) { 
+  a / b 
+}
+division(10, 5)
+```
+
+*PARAMETROS CON VALOR PREDETERMINADO*
+Las funciones con parámetros con valor predeterminado son aquellas en las que se puede asignar un valor por defecto a uno o más parámetros. Si el usuario no proporciona un valor para esos parámetros, se utilizará el valor predeterminado. Esto hace que algunos parámetros sean opcionales.
+```{r}
+mult = function(a, b = 10) { 
+  a * b 
+}
+mult(3)  # Resultado: 30 (usa el valor predeterminado para b)
+mult(3, 7) # Resultado: 21 (se usa el valor proporcionado para b)
+```
+
+*PARAMETROS LISTA*
+Las funciones con parámetros lista permiten que se pasen una cantidad variable de argumentos. Estos se capturan como una lista o vector. Se usan cuando no se sabe de antemano cuántos argumentos serán proporcionados, lo que las hace muy flexibles. Los parámetros lista se definen con ...
+```{r}
+# function(...): Permite pasar una cantidad variable de parámetros
+sumar = function(...) { 
+  sum(...)  # Suma todos los valores pasados
+}
+
+sumar(10, 15,20 , 25)  
+```
+
+*PARAMETROS DE PASO DE FUNCION*
+Los parámetros de paso de función permiten pasar una función como argumento a otra función. Esto hace que una función pueda ser llamada dentro de otra, proporcionando mayor flexibilidad y reutilización del código. Los parámetros de paso de función son útiles cuando se desean aplicar funciones dinámicas o personalizadas.
+```{r}
+# function(func): Recibe una función como parámetro
+aplicar_funcion = function(func, x) { 
+  func(x)  # Aplica la función pasada al valor x
+}
+
+# Definir una función para ser pasada como argumento
+exponencial = function(x) { 
+  x^2
+}
+
+aplicar_funcion(exponencial, 5)
+```
+
+*FUNCION RETURN*
+La función return() en R se usa para devolver un valor específico desde una función. Aunque no siempre es necesaria, permite un control explícito sobre el resultado de la función y puede ser útil cuando hay múltiples salidas posibles. Si no se usa return(), la función devuelve automáticamente el resultado de la última expresión evaluada. Sin embargo, cuando se trabaja con estructuras como data frames, listas o matrices, return() puede ser necesario para preservar la estructura de los datos.
+```{r}
+calcular_potencia = function(base, exponente) {
+  resultado = base ^ exponente 
+  return(resultado)  # Devuelve el resultado de la operación
+}
+
+potencia = calcular_potencia(5, 4)  
+print(potencia)  
+
+```
+*VARIABLES LOCALES Y GLOBALES*
+Las variables locales son aquellas que se definen dentro de una función y solo existen dentro de ella. Las variables globales se definen fuera de cualquier función y pueden ser accedidas desde cualquier parte del código. En R, las variables dentro de una función no afectan las variables globales a menos que se usen operadores especiales como <<-.
+```{r}
+# Variable global
+x = 10  
+
+modificar_x = function() {
+  x = 5  # Variable local
+  
+  return(x)  
+}
+
+print(modificar_x())  # Resultado: 5 (valor local)
+print(x)  # Resultado: 10 (valor global no cambia)
+```
+
+*FUNCIONES QUE DEVUELVEN VARIOS VALORES*
+Las funciones que devuelven varios valores en R permiten retornar múltiples resultados en una sola ejecución. Como R no admite múltiples valores de retorno directamente, se usan estructuras como listas, vectores o data frames para agrupar los valores y devolverlos juntos.
+```{r}
+operaciones = function(a, b) {
+  suma = a + b
+  producto = a * b
+  return(list(suma = suma, producto = producto))  # Devuelve ambos valores en una lista
+}
+
+resultado = operaciones(6, 4)
+print(resultado$suma)       # Devuelve unicamente la suma
+print(resultado$producto)   # Devuelve unicamente la multiplicacion
+```
+
+
+
+
+
+
+#PARTE II
+#INCISO 1
+#MANIPULACIÓN DE MATRICES
+```{r}
+#Creacion de la matriz de 4x4 con numero al azar usando la función sample
+number_matrix=matrix(sample(1:100,16,replace = FALSE),byrow = TRUE,nrow = 4,ncol = 4)
+
+#Cambiando el nombre de las filas
+rownames(number_matrix)=c('A','B','C','D')
+
+#Cambiando el nombre de las columnas
+colnames(number_matrix) = c('X','Y','Z','W')
+
+#Visualizamos la matriz
+number_matrix
+
+
+```
+
+
+```{r}
+#Obtenemos la media por fila
+avg_rows=rowMeans(number_matrix)
+
+#Agregando una nueva columna a la matriz con la media de cada fila usando cbind().
+matrix_news_rows=cbind(number_matrix,avg_rows)
+
+#Obtenemos la media por columna
+avg_cols=colMeans(matrix_news_rows)
+
+#Agregando una nueva fila con la media de cada columna usando rbind()
+full_matrix=rbind(matrix_news_rows,avg_cols)
+
+
+#Visualizamos la matriz resultante con las filas y columnas nuevas
+full_matrix
+```
+
+
+#INCISO 2
+#CREACIÓN Y MANIPULACION DE DATAFRAMES
+```{r}
+#Creando el dataframe con los campos solicitados
+
+ID = c(2134,7489,7085,6544,7459)
+NOMBRE = c('Eduardo','Antonio','Fernando','Daniela','Santiago')
+SALARIO = c(7000,6500,7500,4500,8000)
+DEPARTAMENTO = c('IT','Ventas','Recursos Humanos','Marketing','IT')
+
+#Creando el dataframe con los campos solicitados
+empleados = data.frame(ID,NOMBRE,SALARIO,DEPARTAMENTO)
+empleados
+
+```
+
+```{r}
+#Calculando el salario promedio de los empleados usando mean().
+print('El salario promedio es de:')
+mean(empleados$SALARIO)
+```
+
+
+```{r}
+#Filtrando y mostrando  los empleados cuyo salario sea mayor al salario promedio.
+subset(empleados,SALARIO>mean(empleados$SALARIO))
+
+```
+
+
+```{r}
+#Usando la función ifelse calculamos el 10% del salario si el empleado pertenece a "Ventas" o "Marketing"
+
+empleados$BONO = ifelse(empleados$DEPARTAMENTO == 'Marketing' | empleados$DEPARTAMENTO == 'Ventas',
+                        empleados$SALARIO *0.1,0)
+
+#Dataframe resultante
+empleados
+```
+
+
+#INCISO 3
+#USO DE LISTA
+```{r}
+#Generando una lista en R  que contiene la matriz del inciso 1 y el inciso 2
+my_list = list(matriz=full_matrix,df_empleados=empleados)
+my_list
+```
+
+
+```{r}
+#Se genera una vista con los datos de la lista de manera estructurada usando la funcion str()
+str(my_list)
+```
+
+#INCISO 4
+#FUNCIONES PERSONALIZADAS
+```{r}
+
+# Definimos la función ajustar_salario
+ajustar_salario = function(df,porcentej_salario){
+  
+  # Calculamos el nuevo salario según el porcentaje proporcionado
+  df$SALARIO_AJUSTADO=df$SALARIO * (1+porcentej_salario/100)
+  
+  #'return()' asegura que el resultado se devuelva como un dataframe, no como un vector.
+  return(df)
+  
+}
+
+
+# Aplicando la función con un ajuste del 5% sobre el dataframe 'empleados'
+# La función devuelve el dataframe con la columna 'SALARIO_AJUSTADO' calculada.
+empleados=ajustar_salario(empleados,5)
+
+
+# Mostramos el dataframe actualizado con la nueva columna 'SALARIO_AJUSTADO'
+empleados
+
+
+
+```
+
+#INCISO 5
+#FUNCIONES CON PARAMETROS Y FILTADO DE DATOS
+```{r}
+# Definimos la función que toma dos argumentos: el dataframe 'df' y el nombre del departamento 'Area'.
+# 'subset()' filtra el dataframe y 'return()' asegura que el resultado se devuelva como un dataframe, no como un vector.
+filtrar_departamento = function(df,Area){
+  
+  return(subset(df,DEPARTAMENTO==Area))
+}
+
+
+# Ejecutamos la función pasando el dataframe 'df_empleados_ajustado' y el departamento 'IT'.
+filtrar_departamento(empleados,'IT')
+
+
+```
+
+
+

@@ -1,0 +1,146 @@
+UNIVERSIDAD DE SAN CARLOS DE GUATEMALA
+FACULTAD DE INGENIERÍA
+ESCUELA DE ESTUDIOS DE POSTGRADOS
+MAESTRÍA EN INGENIERIA PARA LA INDUSTRIA 
+CON ESPECIALIZACIÓN EN CIENCIAS DE LA COMPUTACIÓN
+FUNDAMENTOS DE PROGRAMACIÓN Y SCRIPTING
+
+NOMBRE: HENRY EDUARDO RAMÍREZ ROJAS
+CUI: 3050059950117
+
+
+
+
+ANALISIS DE VECTORES
+```{r}
+#Asignación de vectores
+paises = c('Costa Rica','Guatemala','Honduras','El Salvador','Panamá')
+tasa_desempleo = c(11.5,3.7, 5.9, 7.4, 4.2)
+tasa_desempleo_proyectada = c( 12.0, 3.9, 6.1, 7.0, 4.5)
+
+
+#Asignación de nombres a los valores de los vectores usando el vector de países
+names(tasa_desempleo) = paises
+names(tasa_desempleo_proyectada) = paises
+
+
+
+#Países que tienen una tasa de desempleo mayor al 5% este año
+print('Países que tienen una tasa de desempleo mayor al 5% este año son:')
+desempleo_5_mayor = tasa_desempleo>5
+tasa_desempleo[desempleo_5_mayor]
+```
+
+```{r}
+#Países que tienen una tasa de desempleo proyectada menor al 5%
+
+print('Países que tienen una tasa de desempleo proyectada menor al 5% son:')
+desempleo_5_menor = tasa_desempleo_proyectada<5
+tasa_desempleo_proyectada[desempleo_5_menor]
+```
+
+```{r}
+#Países que la tasa de desempleo este año es igual a la proyectada para el próximo año
+
+print('Países que la tasa de desempleo este año es igual a la proyectada para el próximo año son:')
+desempleo_igual = tasa_desempleo==tasa_desempleo_proyectada
+tasa_desempleo[desempleo_igual]
+```
+
+```{r}
+#Division entre la tasa de desempleo de este año entre la proyectada
+tasa_desempleo / tasa_desempleo_proyectada
+```
+
+```{r}
+# Elevación al cuadrado la tasa de desempleo de este año para cada país
+tasa_desempleo^2
+```
+
+
+
+
+
+
+
+
+ANALISIS DE MATRICES
+```{r}
+#Creación de una matriz uniendo las tasas de desempleo actual y proyectada en filas usando rbind
+matriz_tasa = rbind(tasa_desempleo,tasa_desempleo_proyectada)
+
+
+#Renombrando el nombre de las filas
+rownames(matriz_tasa) = c('this_year','next_year')
+
+#Mostrar la matriz con los datos organizados
+matriz_tasa
+
+```
+
+```{r}
+# Suma de los valores por fila (total de tasas de desempleo por año)
+print('Suma por año')
+rowSums(matriz_tasa)  
+
+
+# Suma de los valores por columna (total de tasas de desempleo por país)
+print('Suma por país')
+colSums(matriz_tasa)  
+
+
+```
+
+```{r}
+# Cálculo del promedio de tasas de desempleo por año
+print('Promedio por año')
+rowMeans(matriz_tasa)  
+
+
+# Cálculo del promedio de tasas de desempleo por país
+print('Promedio por país')
+colMeans(matriz_tasa)  
+
+
+```
+
+```{r}
+#Calculando el indice de cambio de desempleo (proyectada / actual) por medio de la matriz
+unemployment_change_index = matriz_tasa['next_year',] / matriz_tasa['this_year',]
+
+# Combinación de la matriz de tasas de desempleo con el índice de cambio de desempleo
+matriz_tasa_desempleo_final = rbind(matriz_tasa, unemployment_change_index)
+
+
+#Renombrando los nombres para las filas
+rownames(matriz_tasa_desempleo_final) = c('This year','Next year','Unemployment change index')
+
+matriz_tasa_desempleo_final
+
+```
+
+```{r}
+# Seleccionar la fila de tasas de desempleo "This year" y mostrar las tasas de desempleo de todos los países.
+matriz_tasa_desempleo_final['This year',]
+```
+
+```{r}
+# Seleccionar la columna "Costa Rica" y mostrar tanto la tasa de desempleo de este año como la proyectada para el próximo año
+matriz_tasa_desempleo_final[c('This year','Next year'),c('Costa Rica')]
+```
+
+```{r}
+#Seleccionar las tasas de desempleo de "El Salvador" y "Panamá" para este año y el próximo año.
+matriz_tasa_desempleo_final[c('This year','Next year'),c('El Salvador','Panamá')]
+```
+
+```{r}
+#Filas correspondientes a los países que tienen una tasa de desempleo mayor al 5% este año
+filas_desempleo_actual_mayor= matriz_tasa_desempleo_final['This year', ] > 5
+
+#Seleccionar las tasas de desempleo de los países con tasa mayor al 5% para este año
+matriz_tasa_desempleo_final['This year', filas_desempleo_actual_mayor]
+
+```
+
+

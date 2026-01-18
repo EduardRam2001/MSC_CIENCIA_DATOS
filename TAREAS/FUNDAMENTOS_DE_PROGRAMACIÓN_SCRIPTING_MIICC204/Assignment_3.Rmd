@@ -1,0 +1,201 @@
+UNIVERSIDAD DE SAN CARLOS DE GUATEMALA
+FACULTAD DE INGENIERÍA
+ESCUELA DE ESTUDIOS DE POSTGRADOS
+MAESTRÍA EN INGENIERIA PARA LA INDUSTRIA 
+CON ESPECIALIZACIÓN EN CIENCIAS DE LA COMPUTACIÓN
+FUNDAMENTOS DE PROGRAMACIÓN Y SCRIPTING
+
+NOMBRE: HENRY EDUARDO RAMÍREZ ROJAS
+CUI: 3050059950117
+
+
+#---------- PARTE I: MANIPULACION DE DATOS CON dplyr ----------
+
+#CARGA DE LA DATA
+```{r}
+#Carga de las librerias a utilizar
+library(dplyr)
+library(ggplot2)
+library(tidyverse)
+
+#Carga del del conjutos de datos
+data_NYC = read_csv('listings.csv')
+
+#Filtramos las columnas a trabajar
+airbnb_NYC_2025 = data_NYC %>%
+                  select(host_location,room_type,price,minimum_nights,number_of_reviews,availability_365)
+```
+
+#MOSTRANDO LAS PRIMERAS FILAS Y LA ESTRUSCTURA DEL DATASET
+```{r}
+#Visualizando la estructura del dataset
+str(airbnb_NYC_2025)
+
+#visualizando las primeras filas del datset
+head(airbnb_NYC_2025)
+```
+#Realizando  una transformación para la columna price, quitando  
+#el carácter dólar ($) y convirtiendo toda la columna a valor numérico. 
+```{r}
+#Eliminado el caracter dolar ($) por medio de la funcion gsub()
+airbnb_NYC_2025$price = gsub('\\$','',airbnb_NYC_2025$price)
+
+# Convirtiendo toda la columna a valor numérico.
+airbnb_NYC_2025$price = as.numeric(airbnb_NYC_2025$price)
+
+#Visualizamos la transformacion a la columna
+head(airbnb_NYC_2025)
+
+```
+
+#Filtrando los registros para mantener solo alojamientos con más de 10 reseñas  y un precio menor a $500 por noche.
+#excluye valores faltantes para  la columna host_location
+```{r}
+#Para filtrar los no null se colcoa !is.na()
+filter_airbnb_NYC_2025 = airbnb_NYC_2025%>%
+                  filter(number_of_reviews>10,price<500,!is.na(host_location))
+
+#Visualizando el dataframe filtrado
+filter_airbnb_NYC_2025
+```
+
+#Ordenando los datos de mayor a menor disponibilidad
+```{r}
+filter_airbnb_NYC_2025%>%
+  arrange(desc(availability_365))
+```
+#Creando una columna nueva llamada total_revenue, que represente el ingreso 
+#potencial en un año (price * availability_365).
+```{r}
+#Creando la columna nueva que reprsenta el portencial en un año
+airbnb_new_col_NYC_2025  = filter_airbnb_NYC_2025 %>%
+                          mutate(total_revenue = price * availability_365)
+
+
+#seleccionamos las columnas correspodniente 
+#host_location, room_type, price,availability_365, total_revenue y number_of_reviews.
+airbnb_new_col_NYC_2025  =  airbnb_new_col_NYC_2025   %>%
+                            select(host_location, room_type, price ,availability_365, total_revenue,number_of_reviews)
+
+
+#visualizamos el df con las columnas seleccionadas
+airbnb_new_col_NYC_2025 
+
+```
+
+
+
+  
+#------------- PARTE II: RESUMENES Y AGRUPACIONS ----------
+
+#Agrupando los datos por host_location y calculando: 
+#Precio promedio por noche. 
+#Número total de alojamientos.  
+#Ingreso potencial promedio (mean(total_revenue))
+```{r}
+# Agrupando los valores
+group_by_host_location = airbnb_new_col_NYC_2025 %>%
+                        group_by(host_location) %>%
+                        summarize(avg_price_per_night=mean(price) , 
+                                  total_accommodations=n(), 
+                                  avg_potential_income=mean(total_revenue))
+
+# Mostrando el resultado agrupado
+group_by_host_location
+```
+Interpetacion de Resultados: Los resultados muestran que Albany, NY tiene la mayor cantidad de alojamientos, con 158 en total, mientras que Stamford, NY tiene el precio más alto por noche con 275 USD. Por otro lado, Murrieta, CA presenta el precio más bajo con 46 USD. Estas variaciones reflejan diferencias en la oferta de alojamiento y los precios, influenciadas por factores locales como la demanda y la popularidad de cada ubicación.
+
+
+
+
+
+
+
+
+#Agrupando los datos por room_type dentro de cada host_location y calcula la 
+#disponibilidad promedio. 
+```{r}
+# Agrupando los valores
+group_by_host_room_type = airbnb_new_col_NYC_2025 %>%
+                          group_by(room_type, host_location) %>%
+                          summarize(avg_availability=mean(availability_365),.groups = 'drop') 
+
+
+# Mostrando el resultado agrupado
+group_by_host_room_type
+```
+Interpetacion de Resultados: Los resultados muestran que la disponibilidad promedio de alojamiento varía significativamente según la ubicación y el tipo de habitación. Colonie, NY tiene la menor disponibilidad para "Entire home/apt" con 76 días al año, mientras que Valley Stream, NY presenta la mayor disponibilidad con 362 días. En el caso de las "Private room" , Albany, NY tiene la disponibilidad más baja con 219.84 días, en contraste con Latham, NY, que alcanza 332.5 días. Estas variaciones reflejan las diferencias en la oferta y demanda local, así como el tipo de alojamiento disponible en cada área.
+
+
+
+
+
+
+
+
+
+
+
+
+#------------- PARTE III: VISUALIZACION DE DATOS CON ggplot2 ----------
+
+#Gráfica de dispersion
+```{r}
+ggplot(airbnb_new_col_NYC_2025, aes(x=price, y=number_of_reviews,color=room_type))+
+  geom_point() +
+  ggtitle("Relación entre Precio y Número de Reseñas") +
+  xlab("Precio ($)") +  
+  ylab("Número de Reseñas") 
+  
+```
+Interpetacion de Resultados: El gráfico de dispersión muestra la relación entre el precio y el número de reseñas, diferenciando por tipo de habitación. Se observa que para precios bajos (por debajo de 150 USD), tanto "Entire home/apt" como "Private room" tienen una gran cantidad de reseñas. Sin embargo, a medida que el precio aumenta, el número de reseñas disminuye, especialmente para precios cercanos a los 400-500 USD, donde se observan solo unas pocas reseñas. Además, algunos alojamientos de "Entire home/apt" tienen más de 500 reseñas, pero estos se corresponden con precios inferiores a 100 dólares, lo que sugiere que los precios bajos están asociados con una mayor cantidad de reseñas.
+
+
+
+
+
+
+
+
+
+
+#Grafica de barras
+```{r}
+
+# Agrupando los datos por tipo de alojamiento y calculando el precio promedio
+avg_price = airbnb_new_col_NYC_2025 %>%
+            group_by(room_type) %>%
+            summarize(avg_price = mean(price))
+
+
+# Creando un gráfico de barras con el precio promedio por tipo de alojamiento
+ggplot(avg_price, aes(x = room_type, y = avg_price, fill = room_type)) +
+  geom_col() +
+  ggtitle("Precio Promedio por Tipo de Alojamiento") +
+  xlab("Tipo de Alojamiento") +  
+  ylab("Precio Promedio ($)") 
+
+```
+Interpetacion de Resultados: El gráfico de barras muestra el precio promedio por tipo de alojamiento. Se observa que los alojamientos de tipo "Entire home/apt" tienen un precio promedio superior a los 120 USD, mientras que los "Private room" tienen un precio promedio cercano a los 50 USD. Esta diferencia sugiere que los alojamientos más grandes, como los "Entire home/apt", tienden a ser significativamente más caros que las habitaciones privadas, reflejando la variabilidad de precios según el tipo de espacio ofrecido.
+
+
+
+
+
+
+
+
+#Grafica facedato
+```{r}
+#Gráfico de dispersión para mostrar la relación entre disponibilidad y precio por ubicación
+
+ggplot(airbnb_new_col_NYC_2025 ,aes(x = availability_365, y = price)) +
+  geom_point() +
+  facet_wrap(~host_location) +
+  ggtitle("Disponibilidad vs Precio por Ubicación") +
+  xlab("Disponibilidad (días)") +  
+  ylab("Precio ($)") 
+  
+
+```
+Interpetacion de Resultados:El gráfico facetado muestra la relación entre disponibilidad y precio por ubicación. En Albany, NY, se observa una notable disponibilidad durante los 365 días del año y una gran variedad de precios, especialmente cuando el precio es inferior a los 200 dólares, lo que provoca que la gráfica se vea más densa.En comparación con el resto de las localidades, donde los puntos están más dispersos y la gráfica se muestra más vacía, indicando una menor diversidad en cuanto a disponibilidad y precios. Esto sugiere que Albany tiene un mercado más activo y diverso en términos de alojamiento en comparación con otras zonas.

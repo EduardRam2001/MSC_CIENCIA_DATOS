@@ -1,0 +1,526 @@
+UNIVERSIDAD DE SAN CARLOS DE GUATEMALA
+FACULTAD DE INGENIERÍA
+ESCUELA DE ESTUDIOS DE POSTGRADOS
+MAESTRÍA EN INGENIERIA PARA LA INDUSTRIA 
+CON ESPECIALIZACIÓN EN CIENCIAS DE LA COMPUTACIÓN
+FUNDAMENTOS DE PROGRAMACIÓN Y SCRIPTING
+
+NOMBRE: HENRY EDUARDO RAMÍREZ ROJAS
+CUI: 3050059950117
+
+
+NOMBRE: GABRIEL ANDRÉS QUIÑÓNEZ LORENZANA
+CUI: 2954377740101
+
+
+# ---------------INCISO 1 CONOCIENDO LOS DATOS ---------------#
+
+#1.1      CARGA DE LOS PAQUETES tidyverse, dplyr, ggplot2
+```{r}
+#Carga de librerias
+library(tidyverse)
+library(dplyr)
+library(ggplot2)
+```
+
+
+#1.2      CARGA Y LECTURA DE LOS ARCHIVOS  .CSV 
+```{r}
+#Lectura de los archivos CSV, se coloca show_col_types = FALSE
+#para que no aparezca los mensajes de alerta
+ciudades = read_csv('cities.csv', show_col_types = FALSE)
+tipos_comida = read_csv('meal_types.csv', show_col_types = FALSE)
+comidas = read_csv('meals.csv', show_col_types = FALSE)
+membresia = read_csv('members.csv', show_col_types = FALSE)
+total_miembros_mensuales = read_csv('monthly_member_totals.csv', show_col_types = FALSE)
+detalles_pedidos = read_csv('order_details.csv', show_col_types = FALSE)
+ordenes = read_csv('orders.csv', show_col_types = FALSE)
+tipo_restaurante = read_csv('restaurant_types.csv', show_col_types = FALSE)
+restaurantes = read_csv('restaurants.csv', show_col_types = FALSE)
+tipos_servicio = read_csv('serve_types.csv', show_col_types = FALSE)
+```
+
+
+#1.3 - 1.4  TENIENDO MAS INFORMACIÓN DE LA VARIABLE CIUDADES
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(ciudades)
+head(ciudades)
+```
+
+#1.3 - 1.4    TENIENDO MAS INFORMACIÓN DE LA VARIABLE TIPOS DE COMIDA
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(tipos_comida)
+head(tipos_comida)
+```
+
+#1.3 - 1.4    TENIENDO MAS INFORMACIÓN DE LA VARIABLE COMIDAS
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(comidas)
+head(comidas)
+```
+
+#1.3 - 1.4  TENIENDO MAS INFORMACIÓN DE LA VARIABLE MEMBRESIA
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(membresia)
+head(membresia)
+```
+
+#1.3 - 1.4    TENIENDO MAS INFORMACIÓN DE LA VARIABLE TOTAL MIEMBROS MENSUALES
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(total_miembros_mensuales)
+head(total_miembros_mensuales)
+```
+
+#1.3 - 1.4    TENIENDO MAS INFORMACIÓN DE LA VARIABLE DETALLES PEDIDOS
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(detalles_pedidos)
+head(detalles_pedidos)
+```
+
+#1.3 - 1.4  TENIENDO MAS INFORMACIÓN DE LA VARIABLE ORDENES
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(ordenes)
+head(ordenes)
+```
+
+#1.3 - 1.4    TENIENDO MAS INFORMACIÓN DE LA VARIABLE TIPO DE RESTAURANTE
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(tipo_restaurante)
+head(tipo_restaurante)
+```
+
+#1.3 - 1.4    TENIENDO MAS INFORMACIÓN DE LA VARIABLE RESTAURANTES
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(restaurantes)
+head(restaurantes)
+```
+
+#1.3 - 1.4    TENIENDO MAS INFORMACIÓN DE LA VARIABLE TIPSO DE SERVICIO
+```{r}
+#utilizando las funciones head() y str() para tener más contexto.
+str(tipos_servicio)
+head(tipos_servicio)
+```
+
+
+
+
+
+# -------------------INCISO 2 TRANSFORMANDO LOS DATOS ------------------#
+
+# 2.1     Convirtiendo  la columna 'sex' de la variable membresia a un factor 
+#         y renombrando los niveles: "F" -> "Femenino" y "M" -> "Masculino"
+```{r}
+#Utilizando factor para para la conversion de la columna sec
+membresia$sex = factor(membresia$sex, levels = c('F','M'), labels = c('Femenino','Masculino'))
+
+#Visualizando la tabla resultante 
+head(membresia)
+```
+
+
+
+# 2.2     Convirtiendo la columna 'hot_cold'  de la variable comidas a un factor 
+#         y aplicando un ordenamiento donde "cold" es menor que "hot".
+```{r}
+
+comidas$hot_cold = factor(comidas$hot_cold, levels = c('Cold','Hot'), order=TRUE)
+
+#Validando usando una comparación (cold < hot).
+print(paste('El valor en la posicion 1 de la columna hot_cold es',comidas$hot_cold[1]))
+print(paste('El valor en la posicion 2 de la columna hot_cold es',comidas$hot_cold[2]))
+
+
+#La comparación donde (Cold < Hot)
+print(paste('La comparación donde (Cold < Hot) es',comidas$hot_cold[1]<comidas$hot_cold[2]))
+
+
+#La comparación donde (Hot < Cold)
+print(paste('La comparación donde (Hot < Cold) es',comidas$hot_cold[2]<comidas$hot_cold[1]))
+
+```
+
+
+
+# 2.3 - 2.4   Convirtiendo la columna 'sex' y 'month'  de la variable total_miembros_mensual a un factor 
+#             y renombrando los niveles: 'F' -> 'Femenino' y 'M' -> 'Masculino'
+#             y renombrando los niveles: '1' -> 'Enero' ..... '5' -> 'Mayo'
+#             Agragdno una columna nueva con la funcion mutate order_count*meals_count
+```{r}
+#Renombrando la columna 'sex'
+total_miembros_mensuales$sex = factor(total_miembros_mensuales$sex, levels = c('F','M'), labels = c('Femenino','Masculino'))
+
+#Renombrando la columna 'month'
+total_miembros_mensuales$month = factor(total_miembros_mensuales$month, 
+                                        levels = c(1,2,3,4,5,6), 
+                                        labels = c('Enero', 'Febrero', 'Marzo', 'Abril','Mayo','Junio'))
+
+#Agregando la columna nueva por medio de la funcion mutate
+total_miembros_mensuales = mutate(total_miembros_mensuales,
+                                 order_ratio = total_miembros_mensuales$order_count / total_miembros_mensuales$meals_count)
+
+#Visualizando a la variable con los cambios aplicados y con la nueva columna.
+total_miembros_mensuales
+```
+
+
+
+# ------------------------INCISO 3 COMPORTAMIENTO DE LOS DATOS --------------------#
+
+#------EVALUANDO TENDENCIAS LINEALES
+#3.1 - 3.2    Utiliczando ggplot para hacer una gráfica lineal. Tomando de referencia la variable creada en
+#             el inciso 2.3 (eje y) versus la variable month (eje x).
+#             Utilizando la variable month para definir un color distinto en la estética de la gráfica.
+```{r}
+ggplot(total_miembros_mensuales,aes(x=month,y=order_ratio,color = month)) +
+    geom_point()
+```
+
+
+
+#------  RELACION, SELECCION Y ORDENAMIENTO DE DATOS
+#3.4- 3.7     Se unen los archivos "orders.csv", "member.csv", "cities.csv" y "restaurants.csv"
+#             utilizando la función inner_join, estableciendo las relaciones correspondientes
+#             entre las tablas y agregando sufijos a las columnas coincidentes.
+```{r}
+# Uniendo las tablas utilizando inner_join y asignamdo sufijos para las columnas coincidentes.
+Tabla_unificada = ordenes %>%
+                  inner_join(membresia, by = c('member_id' = 'id')) %>%
+                  inner_join(ciudades, by = c('city_id' = 'id')) %>%
+                  inner_join(restaurantes, by = c('restaurant_id' = 'id'), suffix = c('_member', '_restaurant')) %>%
+                  inner_join(ciudades, by = c('city_id_restaurant' = 'id'), suffix = c('_members', '_restaurant'))
+
+
+
+# Seleccionando las columnas necesarias y ordenando los resultados por 'total_order' de manera ascendente.
+Tabla_unificada %>%
+  select(first_name,surname,sex,email,city_members,date,hour,total_order,restaurant_name,city_restaurant)%>%
+  arrange((total_order))
+
+```
+
+
+
+
+#------ OBTENIENDO EL CONTEO POR TIPO DE COMIDA 
+# 3.8 - 3.10    Se unen los archivos "meals.csv", "serve_types.csv", "meal_types.csv", "restaurants.csv", 
+#               "cities.csv" y "restaurant_types.csv" utilizando la función inner_join,
+#               estableciendo las relaciones correspondientes entre las tablas y agregando sufijos a las columnas coincidentes.
+```{r}
+# Uniendo las tablas utilizando inner_join y asignando sufijos para las columnas coincidentes.
+Tabla_unifica_restaurante = comidas %>%
+                            inner_join(tipos_servicio, by=c('serve_type_id'='id'),suffix = c('_a', '_b')) %>%
+                            inner_join(tipos_comida, by=c('meal_type_id'='id'),suffix = c('', '_c'))  %>%
+                            inner_join(restaurantes, by=c('restaurant_id'='id'),suffix = c('', '_d')) %>%
+                            inner_join(tipo_restaurante, by=c('restaurant_type_id'='id'),,suffix = c('', '_e')) %>%
+                            inner_join(ciudades, by=c('city_id'='id'),,suffix = c('', '_f'))
+
+
+# Seleccionando las columnas necesarias para mostrar la información de los restaurantes.                       
+Tabla_unifica_restaurante %>%
+  select(restaurant_name,city,restaurant_type,income_persentage,serve_type,meal_type,meal_name,price)
+                            
+```
+
+
+#3.11 - 3.12    Usando la función count para obtener el conteo por la variable meal_type
+```{r}
+#Usando count para obtener el conteo por la variable meal_type
+Conteo_tipo_comida =  Tabla_unifica_restaurante %>%
+                      count(meal_type)
+
+#Visualizando la variable resultante
+Conteo_tipo_comida
+```
+
+
+
+
+#-----------COMPORTAMIENTO DE INGRESOS POR CIUDAD 
+#3.13 - 3.14    Agrupando el campo 'city' del inciso 3.10, para obtener la sumatoria de 'income_persentage'
+```{r}
+# Agrupando los datos por ciudad y calculando la sumatoria de 'income_persentage'.
+Porcentaje_ingresos_ciudad =Tabla_unifica_restaurante %>%
+                                group_by(city) %>%
+                                summarize(sumIncomePersentaje = sum(income_persentage))
+
+
+# Imprimiendo el resultado de la sumatoria de ingresos por ciudad.
+Porcentaje_ingresos_ciudad
+```
+
+
+# 3.15 - 3.16 GRAFICANDO EL INCISO 3.14
+```{r}
+# Se crea un gráfico de barras con ggplot, usando 'city' en el eje x y la sumatoria de 
+# 'income_persentage' en el eje y. Usando el parámetro 'fill' asignamos un color distinto a cada ciudad.
+
+ggplot(Porcentaje_ingresos_ciudad,aes(x=city,y=sumIncomePersentaje, fill=city)) +
+      geom_col() 
+
+```
+
+
+
+
+
+#--------CONOCIENDO LA TENDENCIA DE CONSUMO EN UN RESTAURANTE EN PARTICULAR
+# 3.17 - 3.18     UsANDO la función filter en la variable creada en el inciso 3.10
+```{r}
+# Se filtran los datos donde el tipo de comida es 'Vegan' o 'Chicken', 
+# el restaurante es 'Restaurant 2' y el precio es mayor a 30.
+
+datos_filtrados = Tabla_unifica_restaurante %>%
+                  filter(meal_type == c('Vegan','Chicken'),restaurant_name=='Restaurant 2',price>30)
+
+#Visualizando la tabla resultante con el filtro aplicado
+datos_filtrados
+```
+
+
+# 3.19 - 3.20     Graficando el inciso 3.18 un gráfico de barras, use serve_type para el eje x y price para el eje y
+```{r}
+# Gráfico de barras mostrando el precio por tipo de servicio
+# Se utiliza la función labs para agregar título, subtítulo y etiquetas en los ejes X e Y.
+ggplot(datos_filtrados, aes(x=serve_type,y=price, fill = serve_type)) +
+  geom_col() +
+  labs(title = 'Relación entre tipo de servicio y precio',
+       subtitle = 'Datos filtrados del Restaurante 2 con comidas Veganas o de Pollo',
+       y='Precio ($)',
+       x='Tipo de servicio')
+
+
+```
+
+
+#--------- TENDENCIAS DE COMIDA POR RESTAURANTE Y UBICACION (CIUDAD)
+# 3.21 - 3.23     Se utilizan varias tablas relacionadas con restaurantes, pedidos, comidas y detalles de servicio.
+#                 A través de inner_join se crean las relaciones entre ellas, utilizando sufijos para evitar columnas duplicadas.
+```{r}
+# Uniendo las tablas utilizando inner_join y asignando sufijos para las columnas coincidentes.
+Tabla_relacionada_restaurantes_comidas  = detalles_pedidos %>%
+                                          inner_join(ordenes, by=c('order_id'='id'),suffix = c('_a', '_b')) %>%
+                                          inner_join(restaurantes, by=c('restaurant_id'='id'),suffix = c('_c', '_d')) %>%
+                                          inner_join(ciudades, by=c('city_id'='id'),suffix = c('_e', '_f')) %>%
+                                          inner_join(tipo_restaurante, by=c('restaurant_type_id'='id'),suffix = c('_g', '_h')) %>%
+                                          inner_join(comidas, by=c('meal_id'='id'),suffix = c('_order', '_meals')) %>%
+                                          inner_join(tipos_servicio, by=c('serve_type_id'='id'),suffix = c('_order', '_type')) %>%
+                                          inner_join(tipos_comida, by=c('meal_type_id'='id'),suffix = c('_order', '_tpmeals'))
+
+
+# Seleccionando las columnas necesarias para mostrar la información.
+col_restaurantes_comidas =  Tabla_relacionada_restaurantes_comidas %>%
+                            select(restaurant_name,city,restaurant_type,income_persentage,serve_type,
+                                    meal_type,meal_name,price,date,hour,total_order,id)
+
+#Visualizamos la tabla resultante
+col_restaurantes_comidas
+
+```
+
+
+#3.24 - 3.26      Agrupando las columnas city, restaurant_name, meal_name para obtener la sumatoria de total_order
+```{r}
+# Agrupando los datos por ciudad,restaurante y comida
+group_by_city_res_meal =  col_restaurantes_comidas %>%
+                          group_by(city,restaurant_name,meal_name) %>%
+                          summarize(totals=sum(total_order),.groups = 'drop')
+                          
+# Imprimiendo el resultado de la sumatoria total de ordenes por ciudad,restaurante y comida.
+group_by_city_res_meal
+```
+
+
+
+# 3.27        Gráfico de barras mostrando el total de órdenes por restaurante
+```{r}
+ggplot(group_by_city_res_meal, aes(x=restaurant_name,y=totals, fill = restaurant_name)) +
+   geom_col()+
+  labs(title = 'Total de Órdenes por Restaurante',
+       x = 'Nombre del Restaurante',
+       y = 'Total de Órdenes')
+```
+
+
+# 3.28      Gráfico de barras con facetas por ciudad mostrando el total de órdenes por restaurante
+```{r}
+ggplot(group_by_city_res_meal, aes(x=restaurant_name,y=totals, fill = restaurant_name)) +
+     geom_col()+
+    facet_wrap(~city) +
+    labs(title = 'Total de Órdenes por Restaurante',
+       x = 'Nombre del Restaurante',
+       y = 'Total de Órdenes')
+```
+
+
+
+
+
+
+
+#--------------    ANALISIS ESTADISTICO PROPIO
+# 3.29 - 3.30     Usando la variable donde se asigno el archivo "monthly_member_totals.csv" se hizo un análisis estadístico propio
+
+#           Ranking de Miembros según Total de Órdenes   
+```{r}
+# Conteo de ordenes agrupado por miembro
+ordenes_por_miembro <- total_miembros_mensuales%>%
+  group_by(member_id) %>%
+  summarise(total_ordenes = sum(order_count)) %>%
+  arrange(desc(total_ordenes))
+
+#Visualizando la consulta resultante
+ordenes_por_miembro
+```
+Interpretacion de resultados: Los miembros con mayor actividad son los IDs 189, 183, 157 y 136, con más de 180 órdenes cada uno, destacando el ID 136 como el más activo con 187 órdenes.
+
+
+
+#             Distribución de Órdenes Totales por Miembro
+```{r}
+# Histograma de la cantidad de ordenes que piden los miembros.
+ggplot(ordenes_por_miembro, aes(x = total_ordenes)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  labs(title = "Distribución de órdenes por miembro",
+       x = "Órdenes totales", y = "Cantidad")
+```
+Interpretacion de resultados: La mayoría de los miembros realiza entre 150 y 160 órdenes, mostrando una distribución centrada en ese rango.
+
+
+
+
+#       Miembros con Más de 180 Órdenes
+```{r}
+# Contar cuántos miembros tienen más de 180 órdenes
+miembros_mas_de_180 <- ordenes_por_miembro %>%
+                      inner_join(membresia, by=c('member_id'='id')) %>%
+                      filter(total_ordenes >= 180)
+
+#Como idea para promocionales al alcanzar cierta cantidad de ordenes 
+miembros_mas_de_180
+```
+Interpretacion de resultados: Solo 4 miembros superan las 180 órdenes: 189, 183, 157 y 136, siendo este último el más activo con 187 órdenes. Este grupo es ideal para promociones exclusivas, como una orden gratuita o un descuento en su próxima compra.
+
+
+
+
+
+
+#       Ranking de Ciudades por Cantidad de Órdenes
+```{r}
+# Total de órdenes por ciudad
+pedidos_por_ciudad <- total_miembros_mensuales %>%
+  group_by(city) %>%
+  summarise(order_count = sum(order_count)) %>%
+  arrange(desc(order_count))
+
+#Visualizando la tabla de Total de órdenes por ciudad
+pedidos_por_ciudad
+```
+Interpretacion de resultados: Herzelia lidera en cantidad de órdenes con 7411, seguida por Ramat Hasharon y Givatayim. Estas tres ciudades concentran el mayor volumen de pedidos, representando áreas clave para enfocar estrategias comerciales.
+
+#     Grafica de  Ciudades por Cantidad de Órdenes
+```{r}
+# Gráfico de barras
+ggplot(pedidos_por_ciudad, aes(x = reorder(city, order_count), y = order_count)) +
+  geom_bar(stat = "identity", fill = "#868686FF") +
+  coord_flip() +
+  labs(title = "Cantidad de pedidos por ciudad",
+       x = "Ciudad",
+       y = "Total de órdenes") +
+  theme_minimal()
+
+```
+
+
+
+
+#         Comparación de Promedios de Gasto y Órdenes por genero
+```{r}
+# Agrupar por sexo y ver promedios
+total_miembros_mensuales%>%
+  group_by(sex) %>%
+  summarise(
+    promedio_gasto = mean(total_expense),
+    promedio_ordenes = mean(order_count)
+  ) %>%
+  arrange(desc(promedio_gasto))
+```
+Interpretacion de resultados: No hay diferencias significativas entre hombres y mujeres: ambos grupos gastan en promedio alrededor de 706-707 y realizan cerca de 25 órdenes, lo que indica un comportamiento de compra muy similar.
+
+
+
+
+
+
+#     Análisis Mensual de Gasto y Órdenes Totales
+```{r}
+#Agrupando los gastos y Órdenes Totales pro mes
+ordenes_mensual = total_miembros_mensuales %>%
+                  group_by(month) %>%
+                  summarise(
+                    total_gasto_mes = sum(total_expense),
+                    total_ordenes_mes = sum(order_count)
+                  )
+
+#Visualziando resultado
+ordenes_mensual
+```
+Interpretacion de resultados:El total de gasto y órdenes se mantiene constante a lo largo de los seis meses, con una ligera variación en la cantidad de órdenes entre 4,697 y 5,548. Esto sugiere una tendencia estable en el comportamiento de compra durante este período.
+
+
+#       Grafica Análisis Mensual de Órdenes Totales
+```{r}
+ggplot(ordenes_mensual, aes(x = month, y = total_ordenes_mes)) +
+  geom_point(size = 3, color = "steelblue") + 
+  geom_line(aes(group = 1), size = 1 , color = "steelblue") +  
+  labs(x = "Mes", 
+       y = "Total de Órdenes", 
+       title = "Total de Órdenes por Mes")
+
+```
+
+
+
+
+
+
+#     Análisis de Gasto por Ciudad y genero
+```{r}
+#Agrupando  Gasto por Ciudad y genero
+gasto_genero_ciudad    =  total_miembros_mensuales %>%
+                          group_by(city, sex) %>%
+                          summarise(
+                            total_gasto = sum(total_expense),
+                            .groups = 'drop'
+                          ) %>%
+                          arrange(city,desc(total_gasto))
+
+#Visualzaindo resultado
+gasto_genero_ciudad
+```
+Interpretacion de resultados: En las ciudades analizadas, los hombres muestran un mayor gasto total en Givatayim y  Ramat Hasharon, mientras que las mujeres tienen un mayor gasto en Herzelia, Ramat Gan y Tel Aviv. Esto sugiere que, en algunas ciudades, los hombres tienden a gastar más, mientras que en otras, las mujeres lideran el gasto total.
+
+#       Grafica de Gasto por Ciudad y genero
+```{r}
+ggplot(gasto_genero_ciudad, aes(x=sex ,y=total_gasto, fill = sex)) +
+     geom_col()+
+    facet_wrap(~city) +
+    labs(title = 'Total de Gasto por Ciudad y genero',
+       x = 'Genero',
+       y = 'Total de gasto')
+```
+
+
+
+
+

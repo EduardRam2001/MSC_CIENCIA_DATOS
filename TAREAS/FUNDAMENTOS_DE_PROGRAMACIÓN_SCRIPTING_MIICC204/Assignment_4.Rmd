@@ -1,0 +1,151 @@
+UNIVERSIDAD DE SAN CARLOS DE GUATEMALA
+FACULTAD DE INGENIERÍA
+ESCUELA DE ESTUDIOS DE POSTGRADOS
+MAESTRÍA EN INGENIERIA PARA LA INDUSTRIA 
+CON ESPECIALIZACIÓN EN CIENCIAS DE LA COMPUTACIÓN
+FUNDAMENTOS DE PROGRAMACIÓN Y SCRIPTING
+
+NOMBRE: HENRY EDUARDO RAMÍREZ ROJAS
+CUI: 3050059950117
+
+
+#CARGA DE LA DATA
+```{r}
+#Carga de las librerias a utilizar
+library(dplyr)
+library(ggplot2)
+library(tidyverse)
+
+#Carga del del conjutos de datos
+uber = read_csv('uber.csv')
+```
+
+
+# ---------- PARTE I: CARGA Y EXPLORACION DE DATOS -----------
+```{r}
+# Exploraración de la estructura del dataset
+glimpse(uber)
+summary(uber)
+```
+```{r}
+#Convirtiendo la columna pickup_datetime a formato POSIXct
+uber$pickup_datetime <- ymd_hms(uber$pickup_datetime)
+
+# Verificando la conversión
+head(uber)
+```
+
+
+
+# ---------- PARTE II: FILTRADO DE DATOS -----------
+```{r}
+# Filtro de  viajes con tarifa mayor a $10 y al menos 2 pasajeros
+uber %>%
+  filter(fare_amount>10 , passenger_count>=2)
+```
+
+```{r}
+# Filtro de viajes realizados en horario nocturno (22:00 - 05:00)
+# Extrayendo la hora con la función hour()
+uber %>%
+  filter(hour(pickup_datetime) >= 22 | hour(pickup_datetime) <= 5)
+
+```
+
+
+
+
+# ---------- PARTE III: CREACION Y MODIFICACION DE VARIABLE -----------
+```{r}
+#Extraccion de la hora del día y el día de la semana de pickup_datetime
+uber_mutate = uber%>% 
+              mutate(pickup_hour = hour(pickup_datetime),
+              pickup_day  = day(pickup_datetime))
+
+#Visualizando la tabla resultante
+uber_mutate
+```
+```{r}
+#Calculando la distancia euclidiana aproximada entre el punto de recogida y el de destino
+#Extraccion de la hora del día y el día de la semana de pickup_datetime
+uber_mutate = uber_mutate%>% 
+              mutate(distance = sqrt((dropoff_longitude - pickup_longitude)^2 + 
+                    (dropoff_latitude - pickup_latitude)^2))
+
+#Visualizando la tabla resultante
+uber_mutate
+```
+```{r}
+#Usando transmute() para mostrar solo las columnas key, fare_amount,
+#passenger_count y la nueva variable de distance
+
+uber_mutate%>%
+  transmute(key, fare_amount,passenger_count,distance)
+```
+
+
+
+
+# ---------- PARTE IV: SELECCION DE VARIABLES CON helpers -----------
+```{r}
+#starts_with("pickup") para obtener las variables de ubicación de inicio del viaje
+uber_mutate %>%
+  select(starts_with('pickup'))
+```
+```{r}
+#ends_with("latitude") para obtener solo las coordenadas de latitud.
+uber_mutate %>%
+  select(ends_with('latitude'))
+```
+```{r}
+#contains("amount") para seleccionar todas las columnas que incluyen información de tarifas.
+uber_mutate %>%
+  select(contains('amount'))
+```
+
+
+# ---------- PARTE V: AGRUPAMIENTO Y RESUMEN DE DATOS -----------
+```{r}
+# Agrupapando los viajes por número de pasajeros
+#Calculando la tarifa promedio y la distancia promedio 
+
+uber_mutate %>%
+ group_by(passenger_count) %>%  
+  summarize(avg_fare = mean(fare_amount),avg_distance = mean(distance)) %>%  
+  ungroup() # Desagrupar después del resumen
+```
+
+
+# ---------- PARTE VI: CONTEO Y FILTRADO DE DATOS AGREGADOS -----------
+```{r}
+#Usando count() para determinar cuántos viajes ocurrieron por cada día de la semana
+uber_mutate %>%
+  count(pickup_day) %>%
+  rename(cantidad = n)
+```
+```{r}
+#Aplicando top_n(3, n) para mostrar los tres días con mayor cantidad de viajes.
+uber_mutate %>%
+  count(pickup_day, sort = TRUE) %>%
+  rename(cantidad = n) %>%
+  top_n(3,cantidad) 
+
+```
+
+
+# ---------- PARTE VII: CONTEO Y FILTRADO DE DATOS AGREGADOS -----------
+```{r}
+#Usa rename() para cambiar los nombres de las columnas:
+#- fare_amount → tarifa_usd
+#- passenger_count → num_pasajeros
+
+uber_rename= uber_mutate %>% 
+              rename(tarifa_usd = fare_amount ,
+              num_pasajeros = passenger_count)
+
+#Visualizando la tabal resultante con los campo con sus nuevo nombre
+uber_rename
+
+```
+
+

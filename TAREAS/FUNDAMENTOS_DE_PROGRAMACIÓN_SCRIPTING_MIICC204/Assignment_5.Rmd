@@ -1,0 +1,111 @@
+UNIVERSIDAD DE SAN CARLOS DE GUATEMALA
+FACULTAD DE INGENIERÍA
+ESCUELA DE ESTUDIOS DE POSTGRADOS
+MAESTRÍA EN INGENIERIA PARA LA INDUSTRIA 
+CON ESPECIALIZACIÓN EN CIENCIAS DE LA COMPUTACIÓN
+FUNDAMENTOS DE PROGRAMACIÓN Y SCRIPTING
+
+NOMBRE: HENRY EDUARDO RAMÍREZ ROJAS
+CUI: 3050059950117
+
+
+
+#CARGA DE LIBRERIAS A USAR
+```{r}
+library(dplyr)
+library(ggplot2)
+library(tidyverse)
+```
+
+#CARGA DE DATOS
+```{r}
+questions= read_csv('questions.csv')
+answers = read_csv('answers.csv')
+tags =read_csv('tags.csv')
+question_tags=read_csv('question_tags.csv')
+```
+# ------- 1. LEFT JOINS QUESTION And TAGS -------------------
+```{r}
+#Realizando left-join con questions, question_tags y tags
+questions_with_tags = questions %>%
+                      left_join(question_tags,by=c('id'='question_id')) %>%
+                      left_join(tags,by=c('tag_id'='id'),suffix = c('_qst','_tags'))
+
+#Para la columna tag_name remplazando los nulos por 'only-r'
+questions_with_tags = questions_with_tags %>%
+                      mutate(tag_name = replace_na(tag_name,'only-r'))
+
+#Visualizando la tabla resultante
+questions_with_tags
+```
+Interpretacion de datos: El left_join() mantiene todas las filas de la tabla izquierda (en este caso, questions), incluso si no hay coincidencias en la tabla derecha (question_tags y tags). Esto significa que todas las preguntas aparecerán, independientemente de si tienen un tag asociado. Si no hay coincidencias, las columnas de la tabla derecha tendrán valores NA, los cuales se pueden reemplazar, como se hizo con replace_na() para la columna tag_name, asignando el valor "only-r" a los NA. Este tipo de unión es útil cuando se desea conservar toda la información de una tabla principal, incluso cuando no haya datos relacionados en la tabla secundaria.
+
+
+
+#------------- 2. COMPARING SCORES ACROSS TAGS ---------------
+```{r}
+#Realizando un breve análisis, utilizando verbos de la familia dplyr como group
+#by, summarize, arrange y determinando el score promedio de las preguntas más
+#frecuentes.
+
+questions_with_tags %>% 
+  group_by(tag_name) %>%
+  summarize(mean_score = mean(score)) %>%
+  arrange(desc(mean_score))
+```
+Interpretacion de datos: El análisis muestra que las preguntas se agrupan por tag_name y se calcula el puntaje promedio de cada grupo. Al ordenar los resultados en orden descendente, podemos observar que or-operator tiene el puntaje promedio más alto (220), seguido de variadic (173), y así sucesivamente. Esto sugiere que las preguntas relacionadas con la etiqueta or-operator son las que tienen los puntajes más altos en promedio, mientras que otras etiquetas tienen puntajes más bajos.
+
+
+
+
+
+#------------- 3. FINDING GAPS BETWEEN QUESTIONS AND ANSWERS ---------------
+```{r}
+#Union de la tabla questions y answers, asi mismo creando una nueva columna llamada
+#gap que contiene las resta de creation_date_answer y creation_date_question
+
+questions %>%
+inner_join(answers,by=c('id'='question_id'),suffix = c('_question','_answer')) %>%
+mutate(gap=creation_date_answer - creation_date_question)
+```
+Interpretacion de datos: El inner_join() combina las filas de dos tablas cuando hay coincidencias en las claves especificadas (en este caso, id de questions y question_id de answers). Al usar suffix = c('_question', '_answer'), aseguras que las columnas con nombres similares en ambas tablas se diferencien, lo que facilita la interpretación de los resultados. La columna gap contiene la diferencia de tiempo entre las fechas de creación de las respuestas (creation_date_answer) y las preguntas (creation_date_question), lo que permite medir el tiempo de respuesta para cada pregunta.
+
+
+
+
+
+#------------- 4. JOINING QUESTION AND ANSWER COUNTS ---------------
+```{r}
+#Determinando la cantidad de  preguntas que tienen respuestas.
+answer_counts = answers %>%
+                count(question_id) %>%
+                rename(count = n) %>%
+                arrange(desc(count))
+
+#Realizando left-join con questions y answer_counts
+# Para determinar cuántas preguntas realmente arrojan respuestas.
+question_answer_counts =  questions %>%
+                          left_join(answer_counts, by=c('id'='question_id')) %>%
+                          mutate(count=replace_na(count,0))
+
+#Visualziando la tabla resultante
+question_answer_counts
+                          
+```
+Interpretacion de datos: En este ejercicio, se determinó cuántas veces ha sido respondida cada pregunta, lo que permite identificar cuántas veces se ha interactuado con cada pregunta. Luego, se realizó un left_join() entre las tablas questions y answer_counts para garantizar que todas las preguntas, incluidas las que no tienen respuestas, se mantengan en el análisis. Además, al reemplazar los valores NA en la columna count con ceros, se asegura que las preguntas sin respuestas se mantengan en el análisis de manera completa, permitiendo un análisis más preciso y sin perder información de las preguntas que no han recibido respuestas.
+
+
+
+
+
+  
+#------------- 5. JOINING QUESTION,ANSWER AND TAGS ---------------
+```{r}
+#Identificando qué temas de R generan más interés en Stack Overflow.
+
+question_answer_counts %>%
+    inner_join(question_tags, by=c('id'='question_id')) %>%
+    inner_join(tags,by=c('tag_id'='id')) 
+```
+Interpretacion de datos: se identificaron los temas más populares o aquellos que generan más interacción en plataformas como Stack Overflow. Para ello, se utilizó el inner_join() para combinar la tabla question_answer_counts con question_tags, asegurando que solo se analizaran preguntas que tienen respuestas. Luego, se realizó otro inner_join() con la tabla tags para agregar las etiquetas relacionadas con las preguntas.
+
